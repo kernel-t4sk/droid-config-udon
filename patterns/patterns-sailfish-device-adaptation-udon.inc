@@ -49,8 +49,8 @@ Requires: ofono-binder-plugin
 Requires: ofono-binder-plugin-ext-qti >= 0.1.1
 Requires: dummy_netd
 
-# Haptics: QTI AIDL IVibrator
-Requires: ngfd-plugin-binder-vibrator
+# Haptics: native vibrator plugin (ngfd-plugin-binder-vibrator is not in Jolla 5.1/5.2 repos)
+Requires: ngfd-plugin-native-vibrator
 Requires: libngf-qt5-qtfeedback
 
 # Touchscreen / input
