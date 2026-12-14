@@ -1,0 +1,117 @@
+# SPDX-FileCopyrightText: Jolla Ltd.
+# SPDX-FileCopyrightText: Johannes Meyer zum Alten Borgloh
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Kickstart %pack scriptlet for udon: packs root.img and home.img into LVM
+# VG "sailfish" -> sailfish.img001, then zips images and flashing scripts.
+
+pushd $IMG_OUT_DIR
+
+MD5SUMFILE=md5.lst
+
+DEVICE_VERSION_FILE=./hw-release
+
+if [ -n "@EXTRA_NAME@" ] && [ "@EXTRA_NAME@" != @"EXTRA_NAME"@ ]; then
+  EXTRA_NAME="@EXTRA_NAME@-"
+fi
+
+if [[ -a $DEVICE_VERSION_FILE ]]; then
+  source $DEVICE_VERSION_FILE
+  DEVICE_ID=-${MER_HA_DEVICE// /_}-$VERSION_ID
+fi
+
+source ./os-release
+if [ "$SSU_RELEASE_TYPE" = "rnd" ]; then
+  RND_FLAVOUR=$SAILFISH_FLAVOUR
+fi
+
+RELEASENAME=${NAME// /_}-${SAILFISH_CUSTOMER// /_}${SAILFISH_CUSTOMER:+-}${EXTRA_NAME// /_}$RND_FLAVOUR${RND_FLAVOUR:+-}$VERSION_ID$DEVICE_ID
+
+IMGSECTORS=0
+IMGBLOCKS=0
+IMGSIZE=0
+BLOCKSIZE=0
+
+resizeloop() {
+  local IMG=$1
+  local LOOP=$(/sbin/losetup -f)
+  /sbin/losetup $LOOP $IMG
+  /sbin/e2fsck -f -y $LOOP
+
+  local BLOCKCOUNT=$(/sbin/dumpe2fs -h $LOOP 2>&1 | grep "Block count:" | grep -o -E '[0-9]+')
+  local FREEBLOCKS=$(/sbin/dumpe2fs -h $LOOP 2>&1 | grep "Free blocks:" | grep -o -E '[0-9]+')
+  BLOCKSIZE=$(/sbin/dumpe2fs -h $LOOP 2>&1 | grep "Block size:" | grep -o -E '[0-9]+')
+  echo "$IMG total block count: $BLOCKCOUNT - Free blocks: $FREEBLOCKS"
+
+  local IMAGEBLOCKS=$(/usr/bin/expr $BLOCKCOUNT - $FREEBLOCKS)
+  local IMAGESECTORS=$(/usr/bin/expr $IMAGEBLOCKS \* $BLOCKSIZE / 512 )
+
+  echo "Shrink $IMG to $IMAGESECTORS"
+  /sbin/resize2fs $LOOP ${IMAGESECTORS}s -f
+
+  IMGBLOCKS=$(/sbin/dumpe2fs -h $LOOP 2>&1 | grep "Block count:" | grep -o -E '[0-9]+')
+  IMGSIZE=$(/usr/bin/expr $IMGBLOCKS \* $BLOCKSIZE)
+  IMGSECTORS=$(/usr/bin/expr $IMGBLOCKS \* $BLOCKSIZE / 512)
+  echo "$IMG resized block count: $IMGBLOCKS - Block size: $BLOCKSIZE - Sectors: $IMGSECTORS - Total size: $IMGSIZE"
+
+  /sbin/losetup -d $LOOP
+}
+
+echo "Resize root and home"
+resizeloop root.img
+ROOTSIZE=$IMGSIZE
+ROOTBLOCKS=$IMGBLOCKS
+ROOTSECTORS=$IMGSECTORS
+
+resizeloop home.img
+HOMESIZE=$IMGSIZE
+HOMEBLOCKS=$IMGBLOCKS
+HOMESECTORS=$IMGSECTORS
+
+TEMPIMGSECTORS=$(/usr/bin/expr $ROOTSECTORS + $HOMESECTORS + 200000 )
+
+dd if=/dev/zero bs=512 count=0 of=temp.img seek=$TEMPIMGSECTORS
+
+LVM_LOOP=$(/sbin/losetup -f)
+/sbin/losetup $LVM_LOOP temp.img
+/usr/sbin/pvcreate $LVM_LOOP
+/usr/sbin/vgcreate sailfish $LVM_LOOP
+
+echo "Create logical volume ROOT size: $ROOTSIZE"
+/usr/sbin/lvcreate -L ${ROOTSIZE}B --name root sailfish
+
+echo "Create logical volume HOME size: $HOMESIZE"
+/usr/sbin/lvcreate -L ${HOMESIZE}B --name home sailfish
+
+/bin/sync
+/usr/sbin/vgchange -a y sailfish
+
+dd if=root.img bs=$BLOCKSIZE count=$ROOTBLOCKS of=/dev/sailfish/root
+dd if=home.img bs=$BLOCKSIZE count=$HOMEBLOCKS of=/dev/sailfish/home
+
+/usr/sbin/vgchange -a n sailfish
+rm home.img root.img
+/sbin/losetup -d $LVM_LOOP
+
+mv temp.img sailfish.img
+/usr/bin/atruncate sailfish.img
+/usr/bin/img2simg sailfish.img sailfish.img001
+rm sailfish.img
+
+chmod 755 flash.sh flash-preflight.sh
+
+shopt -s nullglob
+FILES=(flash.sh flash-config.sh flash-preflight.sh *README.txt *.img* *-release)
+shopt -u nullglob
+
+mkdir -p ${RELEASENAME}
+mv "${FILES[@]}" ${RELEASENAME}/
+
+cd ${RELEASENAME}
+md5sum * > $MD5SUMFILE
+cd ..
+
+zip -r ${RELEASENAME}.zip $RELEASENAME
+rm -r ${RELEASENAME}
+
+popd

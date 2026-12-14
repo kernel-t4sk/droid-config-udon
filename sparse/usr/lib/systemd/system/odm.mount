@@ -1,0 +1,15 @@
+[Unit]
+Description=Droid mount for /odm
+Requires=dmsetup-dynparts.service
+After=dmsetup-dynparts.service
+Before=local-fs.target
+
+[Mount]
+What=/dev/mapper/dynpart-odm_a
+Where=/odm
+Type=erofs
+Options=ro
+TimeoutSec=10
+
+[Install]
+WantedBy=local-fs.target

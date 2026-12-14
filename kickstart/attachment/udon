@@ -1,0 +1,8 @@
+/boot/hybris-boot.img
+/boot/hybris-recovery.img
+/boot/vendor_boot.img
+/boot/dtbo.img
+/boot/vendor_dlkm.img
+/boot/system_dlkm.img
+droid-config-udon-out-of-image-files
+/etc/hw-release

@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Johannes Meyer zum Alten Borgloh
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Device-specific additions to sparse-16's disabled_services.rc for udon.
+
+service vendor.atrace-hal-1-0 /vendor/bin/hw/android.hardware.atrace@1.0-service_HYBRIS_DISABLED
+    user root
+
+service vendor.dataqti /vendor/bin/qti_HYBRIS_DISABLED
+    user root
+
+service adbd /apex/com.android.adbd/bin/adbd_HYBRIS_DISABLED
+    user root
+
+service usbd /system/bin/usbd_HYBRIS_DISABLED
+    user root
+    oneshot
+    disabled
+
+service vendor.usbgadget-hal /vendor/bin/hw/android.hardware.usb.gadget-service.qti_HYBRIS_DISABLED
+    user root
+
+# Uncomment if Pixelworks Iris display co-processor interferes with composer3 under Sailfish OS:
+# service vendor.pixelworks.iris-hal-1-2 /odm/bin/hw/vendor.pixelworks.hardware.display@1.2-service_HYBRIS_DISABLED
+#     user root

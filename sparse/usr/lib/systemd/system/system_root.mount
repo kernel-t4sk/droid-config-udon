@@ -1,0 +1,15 @@
+[Unit]
+Description=Droid mount for /system_root
+Requires=dmsetup-dynparts.service
+After=dmsetup-dynparts.service
+Before=local-fs.target
+
+[Mount]
+What=/dev/mapper/dynpart-system_a
+Where=/system_root
+Type=ext4
+Options=ro
+TimeoutSec=10
+
+[Install]
+WantedBy=local-fs.target

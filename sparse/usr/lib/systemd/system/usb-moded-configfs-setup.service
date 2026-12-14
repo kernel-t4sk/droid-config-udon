@@ -1,0 +1,10 @@
+[Unit]
+Description=Prepare the configfs USB gadget for usb-moded
+After=local-fs.target droid-hal-init.service
+Before=usb-moded.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/usb-moded-configfs-setup.sh
+TimeoutStartSec=120

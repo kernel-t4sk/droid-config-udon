@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: Johannes Meyer zum Alten Borgloh
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# udon puts audio_policy_configuration.xml at /odm/etc/audio_policy_configuration.xml
+# (default search path in pulseaudio-modules-droid).
+load-module module-droid-card rate=48000 hw_volume=false config=/odm/etc/audio_policy_configuration.xml unload_call_exit=true

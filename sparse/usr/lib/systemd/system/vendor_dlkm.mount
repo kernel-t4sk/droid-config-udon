@@ -1,0 +1,15 @@
+[Unit]
+Description=Droid mount for /vendor_dlkm
+Requires=dmsetup-dynparts.service
+After=dmsetup-dynparts.service
+Before=local-fs.target
+
+[Mount]
+What=/dev/mapper/dynpart-vendor_dlkm_a
+Where=/vendor_dlkm
+Type=erofs
+Options=ro
+TimeoutSec=10
+
+[Install]
+WantedBy=local-fs.target

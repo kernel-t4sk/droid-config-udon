@@ -1,0 +1,12 @@
+[Unit]
+Description=Start the qcacld-3.0 WLAN driver
+After=droid-hal-init.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=90
+ExecStart=/bin/sh /usr/bin/droid/wlan-driver-on.sh
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Johannes Meyer zum Alten Borgloh
+# SPDX-License-Identifier: GPL-2.0-only
+
+[Unit]
+Description=Map the Android dynamic partitions (super, slot a)
+DefaultDependencies=no
+Wants=dev-disk-by\x2dpartlabel-super.device
+After=dev-disk-by\x2dpartlabel-super.device systemd-udevd.service
+Before=local-fs-pre.target droid-hal-init.service
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh /usr/bin/droid/dmsetup-dynparts.sh
+TimeoutStartSec=60

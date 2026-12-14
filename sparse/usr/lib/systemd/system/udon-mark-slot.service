@@ -1,0 +1,11 @@
+[Unit]
+Description=Mark the boot slot successful once the boot HAL runs (udon)
+After=droid-hal-init.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /usr/bin/droid/droid-bootctl.sh
+TimeoutStartSec=60
+
+[Install]
+WantedBy=multi-user.target

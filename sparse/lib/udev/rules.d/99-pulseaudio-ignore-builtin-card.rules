@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: Johannes Meyer zum Alten Borgloh
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Prevent PulseAudio udev-detect from grabbing the built-in Qualcomm ALSA card
+# directly; PulseAudio talks to it through module-droid-card.
+
+SUBSYSTEM=="sound", KERNEL=="card*", ATTR{id}=="waipio*", ENV{PULSE_IGNORE}="1"
+SUBSYSTEM=="sound", KERNEL=="card*", ATTR{id}=="taro*", ENV{PULSE_IGNORE}="1"
+SUBSYSTEM=="sound", KERNEL=="card*", ATTR{id}=="cape*", ENV{PULSE_IGNORE}="1"

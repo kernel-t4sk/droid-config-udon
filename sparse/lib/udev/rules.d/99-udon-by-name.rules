@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Johannes Meyer zum Alten Borgloh
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Create /dev/block/by-name/<GPT label> symlinks for UFS boot device partitions
+# (1d84000.ufshc), required by vendor fstab and boot/qti services.
+
+ACTION!="add", GOTO="udon_by_name_end"
+SUBSYSTEM!="block", GOTO="udon_by_name_end"
+ENV{DEVTYPE}!="partition", GOTO="udon_by_name_end"
+DEVPATH!="/devices/platform/soc/1d84000.ufshc/*", GOTO="udon_by_name_end"
+ENV{ID_PART_ENTRY_SCHEME}=="gpt", ENV{ID_PART_ENTRY_NAME}=="?*", RUN+="/bin/mkdir -p /dev/block/by-name", RUN+="/bin/ln -sfn /dev/block/$name /dev/block/by-name/$env{ID_PART_ENTRY_NAME}"
+LABEL="udon_by_name_end"

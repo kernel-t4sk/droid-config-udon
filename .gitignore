@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: Johannes Meyer zum Alten Borgloh
+# SPDX-License-Identifier: GPL-2.0-only
+
+documentation.list
+installroot/
+RPMS/
+tmp/

@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: Johannes Meyer zum Alten Borgloh
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Files from droid-configs-device sparse-16 that udon must not ship.
+# sparse-16 makes dummy_netd serve only AIDL netd; udon's vendor VINTF
+# declares HIDL android.system.net.netd@1.0/1.1, so drop the override
+# so dummy_netd serves HIDL on /dev/hwbinder as well.
+/etc/sysconfig/dummy_netd
