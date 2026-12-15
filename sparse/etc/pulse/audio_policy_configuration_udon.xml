@@ -57,7 +57,7 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
      /odm/etc/audio_policy_configuration.xml omitted <module name="primary">
      in favor of AIDL audio_module_config_primary.xml, so PulseAudio needs this
      explicit policy definition while keeping valid /vendor/etc xi:includes. -->
-<audioPolicyConfiguration version="7.0" xmlns:xi="http://www.w3.org/2001/XInclude">
+<audioPolicyConfiguration version="1.0" xmlns:xi="http://www.w3.org/2001/XInclude">
     <!-- Global configuration Declaration -->
     <globalConfiguration speaker_drc_enabled="true" call_screen_mode_supported="true"/>
 
