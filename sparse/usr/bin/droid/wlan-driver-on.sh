@@ -2,10 +2,25 @@
 # SPDX-FileCopyrightText: Johannes Meyer zum Alten Borgloh
 # SPDX-License-Identifier: GPL-2.0-only
 #
-# Wait for qcacld-3.0 wlan0 and enable WLAN driver via /dev/wlan.
+# Ensure persist wlan dir exists, ensure cnss fs_ready is signaled, enable WLAN via
+# /dev/wlan, and wait for wlan0.
+
+if [ -d /mnt/vendor/persist ]; then
+    mkdir -p /mnt/vendor/persist/wlan 2>/dev/null || :
+fi
 
 n=0
-while [ ! -e /sys/class/net/wlan0 ] && [ $n -lt 60 ]; do
+while [ ! -e /dev/wlan ] && [ ! -e /sys/kernel/cnss/fs_ready ] && [ $n -lt 30 ]; do
+    sleep 1
+    n=$((n + 1))
+done
+
+if [ -e /sys/kernel/cnss/fs_ready ]; then
+    echo 1 > /sys/kernel/cnss/fs_ready 2>/dev/null || :
+fi
+
+n=0
+while [ ! -e /dev/wlan ] && [ $n -lt 15 ]; do
     sleep 1
     n=$((n + 1))
 done
@@ -14,6 +29,17 @@ if [ ! -e /dev/wlan ]; then
     echo "wlan-driver-on: /dev/wlan did not appear" >&2
     exit 1
 fi
-[ -e /sys/class/net/wlan0 ] || echo "wlan-driver-on: no wlan0 after 60 s, trying anyway" >&2
 
 echo ON > /dev/wlan
+
+n=0
+while [ ! -e /sys/class/net/wlan0 ] && [ $n -lt 20 ]; do
+    sleep 1
+    n=$((n + 1))
+done
+
+if [ -e /sys/class/net/wlan0 ]; then
+    echo "wlan-driver-on: wlan0 is present" >&2
+else
+    echo "wlan-driver-on: no wlan0 after 20 s" >&2
+fi

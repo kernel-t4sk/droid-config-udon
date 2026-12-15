@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: Johannes Meyer zum Alten Borgloh
 # SPDX-License-Identifier: GPL-2.0-only
 #
-# udon puts audio_policy_configuration.xml at /odm/etc/audio_policy_configuration.xml
-# (default search path in pulseaudio-modules-droid).
-load-module module-droid-card rate=48000 hw_volume=false config=/odm/etc/audio_policy_configuration.xml unload_call_exit=true
+# Primary audio HAL module on udon lives in AIDL audio_module_config_primary;
+# /odm/etc/audio_policy_configuration.xml omits <module name="primary">. Use
+# our taro primary policy XML instead.
+load-module module-droid-card rate=48000 hw_volume=false config=/etc/pulse/audio_policy_configuration_udon.xml unload_call_exit=true

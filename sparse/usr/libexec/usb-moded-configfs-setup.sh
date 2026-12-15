@@ -44,7 +44,19 @@ if [ -e "$UDC" ]; then
 elif [ "$role" = host ]; then
     echo "usb-moded-configfs-setup: glue in host mode (OTG); not forcing peripheral" >&2
 else
-    echo "usb-moded-configfs-setup: no UDC a600000.dwc3 after $n s (glue mode '$role'; typec: $typec)" >&2
+    if [ -e "$GLUE_MODE" ]; then
+        echo -n peripheral > "$GLUE_MODE" 2>/dev/null || :
+        i=0
+        while [ ! -e "$UDC" ] && [ $i -lt 50 ]; do
+            sleep 0.1
+            i=$((i + 1))
+        done
+    fi
+    if [ -e "$UDC" ]; then
+        echo "usb-moded-configfs-setup: forced $GLUE_MODE to peripheral; UDC a600000.dwc3 present" >&2
+    else
+        echo "usb-moded-configfs-setup: no UDC a600000.dwc3 after $n s (glue mode '$role'; typec: $typec)" >&2
+    fi
 fi
 
 n=0

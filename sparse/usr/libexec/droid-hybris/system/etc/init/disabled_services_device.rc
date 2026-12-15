@@ -20,6 +20,22 @@ service usbd /system/bin/usbd_HYBRIS_DISABLED
 service vendor.usbgadget-hal /vendor/bin/hw/android.hardware.usb.gadget-service.qti_HYBRIS_DISABLED
     user root
 
-# Uncomment if Pixelworks Iris display co-processor interferes with composer3 under Sailfish OS:
-# service vendor.pixelworks.iris-hal-1-2 /odm/bin/hw/vendor.pixelworks.hardware.display@1.2-service_HYBRIS_DISABLED
-#     user root
+# Pixelworks Iris display co-processor interferes with composer3 under Sailfish OS.
+service vendor.pixelworks.iris-hal-1-2 /odm/bin/hw/vendor.pixelworks.hardware.display@1.2-service_HYBRIS_DISABLED
+    user root
+
+service vendor.pixelworks.hardware.feature /odm/bin/hw/vendor.pixelworks.hardware.feature.irisfeature-service_HYBRIS_DISABLED
+    user root
+    oneshot
+    disabled
+
+service wifidisplayhalservice /vendor/bin/wifidisplayhalservice_HYBRIS_DISABLED
+    user root
+
+service face_hal /odm/bin/hw/vendor.oplus.hardware.biometrics.face@1.0-service_HYBRIS_DISABLED
+    user root
+
+service oplus_dump_netcfg /system_ext/bin/oplus_dump_netcfg_HYBRIS_DISABLED
+    user root
+    oneshot
+    disabled
