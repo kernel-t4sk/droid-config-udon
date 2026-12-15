@@ -22,6 +22,7 @@ Requires: jolla-settings-accounts-extensions-3rd-party-all
 Requires: patterns-sailfish-consumer-generic
 Requires: geoclue-provider-mlsdb
 Requires: mapplauncherd-booster-silica-qt5-media
+Requires: jolla-keyboard-layout-chinese
 
 # Phase 2 / M4 optional features (enable after M1-M3 bring-up is verified):
 # - NFC UI: jolla-settings-system-nfc, nfcd-dbuslog-plugin, nfcd-mce-plugin

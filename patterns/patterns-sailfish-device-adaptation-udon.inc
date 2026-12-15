@@ -59,7 +59,6 @@ Requires: qt5-plugin-generic-evdev
 # Audio: audio.primary.taro.so -> audio.hidl_compat.default.so (Halium A16 AIDL wrapper)
 Requires: pulseaudio-modules-droid
 Requires: pulseaudio-modules-droid-hidl
-Requires: droid-bthelper >= 0.3.0
 Requires: audiosystem-passthrough-dummy-af
 Requires: qt5-qtmultimedia-plugin-mediaservice-gstmediacapture
 
